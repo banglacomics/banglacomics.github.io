@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="বাংলা কমিক্স ডেটাবেস">
     <title>বাংলা কমিক্স ডেটাবেস</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="css/style.css">
@@ -11,20 +12,17 @@
     <main class="publisher-shell">
         <section class="publisher-hero">
             <div class="publisher-hero-panel">
-                <p class="publisher-kicker" lang="bn">বাংলা কমিক্স ডেটাবেস</p>
-               <!-- <h1 class="publisher-title" lang="bn">প্রকাশক বেছে নিন</h1>
-                <p class="publisher-subtitle" lang="bn">বাংলা কমিক্সের বিভিন্ন প্রকাশকের আলাদা সংগ্রহে ঢোকার জন্য নিচের কার্ডগুলো ব্যবহার করুন। প্রতিটি প্রকাশকের জন্য আলাদা পেজ রাখা হয়েছে, যাতে খোঁজা ও ব্রাউজ করা সহজ হয়।</p>
-                <div class="publisher-hero-meta" lang="bn">
-                    <span class="publisher-hero-chip">আলাদা প্রকাশক পেজ</span>
-                    <span class="publisher-hero-chip">চরিত্রভিত্তিক ফিল্টার</span>
-                    <span class="publisher-hero-chip">কমিক্স আর্কাইভ</span>
-                </div> -->
-            </div>
+                <p class="publisher-kicker">বাংলা কমিক্স ডেটাবেস</p>
         </section>
-
-        <section class="publisher-grid" id="publisherGrid"></section>
+        <section aria-labelledby="publishersHeading">
+            <div class="section-heading">
+                <div>
+                    <p class="section-kicker">প্রকাশক</p>
+                </div>
+            </div>
+            <div class="publisher-grid" id="publisherGrid"></div>
+        </section>
     </main>
-
     <script src="js/publisher-data.js"></script>
     <script src="js/publishers.js"></script>
 </body>

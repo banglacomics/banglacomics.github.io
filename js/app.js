@@ -4,6 +4,8 @@ let activeFilter = null;
 let currentPage = 1;
 const itemsPerPage = 30;
 const lockedPublisher = document.body.dataset.publisher || null;
+const searchInput = document.getElementById('searchInput');
+if (searchInput) searchInput.setAttribute('aria-label', 'কমিক্স খুঁজুন');
 const publisherPaths = {
     "ডায়মন্ড কমিক্স": '../data/ccdata',
     "বিশ্বসাহিত্য চিত্রকথা": '../data/bisdata'
@@ -85,6 +87,29 @@ function renderCategories() {
     });
 }
 
+function setCollectionSummary(message, showClear = false) {
+    let summary = document.getElementById('collectionSummary');
+    const grid = document.getElementById('comicsGrid');
+    if (!summary && grid) {
+        summary = document.createElement('div');
+        summary.id = 'collectionSummary';
+        summary.className = 'collection-summary';
+        grid.before(summary);
+    }
+    if (!summary) return;
+    summary.innerHTML = `<span>${message}</span>${showClear ? '<button class="clear-filter" type="button">সব ফিল্টার মুছুন</button>' : ''}`;
+    const clear = summary.querySelector('.clear-filter');
+    if (clear) clear.onclick = clearFilters;
+}
+
+function clearFilters() {
+    activeFilter = null;
+    currentPage = 1;
+    document.getElementById('searchInput').value = '';
+    renderCategories();
+    applyFilters();
+}
+
 function applyFilters() {
     const searchTerm = document.getElementById('searchInput').value.toLowerCase();
 
@@ -105,6 +130,10 @@ function renderGrid() {
     const start = (currentPage - 1) * itemsPerPage;
     const paginated = filteredComics.slice(start, start + itemsPerPage);
 
+    if (!paginated.length) {
+        grid.innerHTML = '<div class="empty-state"><strong>কোনো কমিক্স পাওয়া যায়নি</strong><span>অন্য কোনো নাম, চরিত্র বা ফিল্টার দিয়ে চেষ্টা করুন।</span></div>';
+    }
+
     paginated.forEach(comic => {
         grid.innerHTML += `
             <div class="comic-card rounded-2xl overflow-hidden cursor-pointer" onclick="showDetails(${comic.id})">
@@ -119,7 +148,10 @@ function renderGrid() {
         `;
     });
 
-    document.getElementById('pageInfo').innerText = `Page ${String(currentPage).padStart(2, '0')}`;
+    const totalPages = Math.max(1, Math.ceil(filteredComics.length / itemsPerPage));
+    const hasFilters = activeFilter || document.getElementById('searchInput').value.trim();
+    setCollectionSummary(`${filteredComics.length}টি কমিক্স ${activeFilter ? ` · ${activeFilter}` : ''}`, Boolean(hasFilters));
+    document.getElementById('pageInfo').innerText = `পৃষ্ঠা ${currentPage} / ${totalPages}`;
     document.getElementById('prevPage').disabled = currentPage === 1;
     document.getElementById('nextPage').disabled = start + itemsPerPage >= filteredComics.length;
 }
@@ -171,6 +203,12 @@ function closeModal() {
     document.getElementById('modal').classList.add('hidden');
     document.body.style.overflow = 'auto';
 }
+
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !document.getElementById('modal').classList.contains('hidden')) {
+        closeModal();
+    }
+});
 
 document.getElementById('searchInput').oninput = () => {
     currentPage = 1;

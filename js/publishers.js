@@ -4,6 +4,7 @@ PUBLISHERS.forEach((publisher, index) => {
     const card = document.createElement('a');
     card.className = 'publisher-card';
     card.href = `publishers/${publisher.slug}.html`;
+    card.setAttribute('aria-label', `${publisher.name} collection`);
 
     const media = publisher.icon
         ? `
@@ -18,7 +19,7 @@ PUBLISHERS.forEach((publisher, index) => {
     card.innerHTML = `
         ${media}
         <h2 class="publisher-card-title" lang="bn">${publisher.name}</h2>
-       <!-- <span class="publisher-card-cta" lang="bn">সংগ্রহ দেখুন</span> -->
+        
     `;
 
     publisherGrid.appendChild(card);

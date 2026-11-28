@@ -121,12 +121,44 @@ main {
     text-transform: uppercase;
 }
 
+.publisher-eyebrow,
+.section-kicker {
+    margin: 0 0 0.7rem;
+    color: var(--accent);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
 .publisher-title {
     margin: 0;
     color: #ffffff;
     font-size: clamp(2.2rem, 4vw, 4.3rem);
     font-weight: 800;
     line-height: 1.05;
+}
+
+.section-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin: 0 0 1.25rem;
+}
+
+.section-heading h2 {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(1.55rem, 3vw, 2.15rem);
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+.section-hint {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
 }
 
 .publisher-subtitle {
@@ -260,9 +292,60 @@ main {
 }
 
 .publisher-card-cta {
-    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--accent-strong);
     font-size: 0.88rem;
     font-weight: 700;
+}
+
+.publisher-card-cta span {
+    font-size: 1.15rem;
+    transition: transform 0.2s ease;
+}
+
+.publisher-card:hover .publisher-card-cta span {
+    transform: translateX(4px);
+}
+
+.collection-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0 0 1.4rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--line-soft);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.035);
+    color: var(--text-muted);
+    font-size: 0.88rem;
+}
+
+.clear-filter {
+    border: 0;
+    padding: 0;
+    color: var(--accent-strong);
+    background: transparent;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.empty-state {
+    grid-column: 1 / -1;
+    padding: 4rem 1.5rem;
+    border: 1px dashed rgba(148, 163, 184, 0.32);
+    border-radius: 24px;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.empty-state strong {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: var(--text-main);
+    font-size: 1.2rem;
 }
 
 .home-link {
@@ -725,6 +808,17 @@ input:focus-visible {
 
     .publisher-grid {
         grid-template-columns: 1fr;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.45rem;
+    }
+
+    .collection-summary {
+        align-items: flex-start;
+        flex-direction: column;
     }
 
     .publisher-card {
