@@ -1,0 +1,393 @@
+:root {
+  --comic-cream: #fdf8ee;
+  --comic-navy: #0b1f4b;
+  --comic-navy-soft: #132c63;
+  --comic-orange: #d9682c;
+  --comic-yellow: #f7c948;
+  --comic-red: #d93829;
+  --comic-ink: #0b1f4b;
+  --comic-muted: #42526b;
+}
+
+.comic-hero {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--comic-cream);
+  /* Classic newsprint halftone dots */
+  background-image: radial-gradient(rgba(11, 31, 75, 0.08) 1.4px, transparent 1.4px);
+  background-size: 16px 16px;
+  border-bottom: 4px solid var(--comic-ink);
+  padding: clamp(2.75rem, 6vw, 4.75rem) 1.5rem;
+  font-family: "Hind Siliguri", "Noto Sans Bengali", sans-serif;
+}
+
+.comic-hero__container {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  gap: clamp(2rem, 4vw, 3.5rem);
+}
+
+/* ---------- Left Column: Copy ---------- */
+.comic-hero__badge {
+  display: inline-block;
+  background: var(--comic-yellow);
+  color: var(--comic-ink);
+  font-weight: 700;
+  font-size: 0.92rem;
+  letter-spacing: 0.02em;
+  padding: 0.32rem 0.95rem;
+  border: 2.5px solid var(--comic-ink);
+  box-shadow: 4px 4px 0 var(--comic-ink);
+  transform: rotate(-1.8deg);
+  margin-bottom: 1.25rem;
+}
+
+.comic-hero__title {
+  margin: 0 0 1.1rem;
+  font-family: "Noto Sans Bengali", "Hind Siliguri", sans-serif;
+  font-weight: 900;
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  line-height: 1.15;
+  color: var(--comic-navy);
+  text-shadow: 4px 4px 0 var(--comic-yellow);
+}
+
+.comic-hero__subtitle {
+  margin: 0 0 1.6rem;
+  max-width: 520px;
+  font-size: clamp(1.02rem, 1.4vw, 1.18rem);
+  line-height: 1.7;
+  color: var(--comic-muted);
+  background: rgba(255, 255, 255, 0.72);
+  border-left: 4px solid var(--comic-orange);
+  padding: 0.65rem 1rem;
+}
+
+.comic-hero__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.comic-tag {
+  background: #ffffff;
+  color: var(--comic-ink);
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 0.3rem 0.8rem;
+  border: 2px solid var(--comic-ink);
+  box-shadow: 3px 3px 0 var(--comic-ink);
+}
+
+/* ---------- Right Column: Comic Stack Visual ---------- */
+.comic-hero__art {
+  position: relative;
+  min-height: 340px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Radial comic sunburst circle */
+.comic-sunburst {
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    #f3e4c2 0deg 15deg,
+    #f9f0dc 15deg 30deg
+  );
+  border: 3px dashed rgba(11, 31, 75, 0.25);
+  z-index: 0;
+}
+
+/* Fanned Stack */
+.comic-stack {
+  position: relative;
+  width: 260px;
+  height: 280px;
+  z-index: 2;
+}
+
+.comic-book {
+  position: absolute;
+  width: 170px;
+  height: 235px;
+  border-radius: 6px;
+  border: 3.5px solid var(--comic-ink);
+  background: #ffffff;
+  padding: 7px;
+  box-sizing: border-box;
+  box-shadow: 6px 6px 0 var(--comic-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.comic-book--left {
+  left: -18px;
+  top: 24px;
+  transform: rotate(-16deg);
+  z-index: 1;
+}
+
+.comic-book--right {
+  right: -22px;
+  top: 20px;
+  transform: rotate(15deg);
+  z-index: 2;
+}
+
+.comic-book--front {
+  left: 44px;
+  top: 16px;
+  width: 178px;
+  height: 248px;
+  background: #ffffff;
+  transform: rotate(-3deg);
+  z-index: 3;
+}
+
+/* Subtle interactive fan-out on hover */
+.comic-stack:hover .comic-book--left {
+  transform: rotate(-21deg) translate(-10px, -4px);
+}
+.comic-stack:hover .comic-book--right {
+  transform: rotate(20deg) translate(10px, -4px);
+}
+.comic-stack:hover .comic-book--front {
+  transform: rotate(-1deg) translateY(-6px);
+}
+
+/* Back book internal styling */
+.comic-book__header {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+  color: #ffffff;
+  padding: 3px 4px;
+  border: 2px solid var(--comic-ink);
+}
+
+.comic-book__header--red {
+  background: var(--comic-red);
+}
+
+.comic-book__header--navy {
+  background: var(--comic-navy);
+}
+
+.comic-book__panel {
+  flex: 1;
+  border: 2px solid var(--comic-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8px;
+  background-image: radial-gradient(rgba(11, 31, 75, 0.14) 1.2px, transparent 1.2px);
+  background-size: 9px 9px;
+}
+
+.comic-book__panel--yellow {
+  background-color: var(--comic-yellow);
+  color: var(--comic-ink);
+}
+
+.comic-book__panel--orange {
+  background-color: var(--comic-orange);
+  color: #ffffff;
+}
+
+.comic-book__mini-title {
+  font-weight: 800;
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+
+.comic-book__strips {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  height: 26px;
+}
+
+.comic-book__strips span {
+  border: 2px solid var(--comic-ink);
+  background: var(--comic-cream);
+}
+
+/* Front Featured Comic styling */
+.comic-book__top-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--comic-yellow);
+  color: var(--comic-ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 7px;
+  border: 2px solid var(--comic-ink);
+}
+
+.comic-book__cover-box {
+  position: relative;
+  flex: 1;
+  background-color: var(--comic-navy-soft);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1.2px, transparent 1.2px);
+  background-size: 10px 10px;
+  border: 2.5px solid var(--comic-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.comic-book__cover-burst {
+  position: absolute;
+  width: 145px;
+  height: 145px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(247, 201, 72, 0.22) 0%, transparent 70%);
+}
+
+.comic-book__main-title {
+  position: relative;
+  text-align: center;
+  line-height: 1.1;
+  font-family: "Noto Sans Bengali", "Hind Siliguri", sans-serif;
+}
+
+.comic-book__main-title .line-top {
+  display: block;
+  color: #ffffff;
+  font-size: 1.45rem;
+  font-weight: 700;
+  text-shadow: 2px 2px 0 var(--comic-ink);
+}
+
+.comic-book__main-title .line-bottom {
+  display: block;
+  color: var(--comic-yellow);
+  font-size: 2rem;
+  font-weight: 900;
+  text-shadow: 3px 3px 0 var(--comic-orange);
+}
+
+.comic-book__bottom-panels {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 0.8fr;
+  gap: 5px;
+  height: 30px;
+}
+
+.mini-frame {
+  border: 2px solid var(--comic-ink);
+}
+.mini-frame--gold { background: var(--comic-yellow); }
+.mini-frame--orange { background: var(--comic-orange); }
+.mini-frame--cream { background: var(--comic-cream); }
+
+/* Action Starburst ("ধুম!") */
+.comic-burst {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  width: 82px;
+  height: 82px;
+  z-index: 4;
+  transform: rotate(-12deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.comic-burst__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(3px 3px 0 #0b1f4b);
+}
+
+.comic-burst__text {
+  position: relative;
+  font-weight: 900;
+  font-size: 1.05rem;
+  color: var(--comic-red);
+}
+
+/* Comic Speech Bubble ("দারুণ!") */
+.comic-speech {
+  position: absolute;
+  bottom: 14px;
+  right: 6px;
+  z-index: 4;
+  background: #ffffff;
+  color: var(--comic-ink);
+  font-weight: 800;
+  font-size: 0.95rem;
+  padding: 0.4rem 0.95rem;
+  border-radius: 999px;
+  border: 3px solid var(--comic-ink);
+  box-shadow: 4px 4px 0 var(--comic-ink);
+  transform: rotate(6deg);
+}
+
+.comic-speech::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 16px;
+  border-width: 0 9px 11px 4px;
+  border-style: solid;
+  border-color: transparent transparent var(--comic-ink) transparent;
+}
+
+.comic-speech::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 18px;
+  border-width: 0 6px 8px 3px;
+  border-style: solid;
+  border-color: transparent transparent #ffffff transparent;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .comic-hero__container {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .comic-hero__subtitle {
+    margin-left: auto;
+    margin-right: auto;
+    border-left: none;
+    border-top: 4px solid var(--comic-orange);
+  }
+
+  .comic-hero__tags {
+    justify-content: center;
+  }
+
+  .comic-hero__art {
+    min-height: 310px;
+    transform: scale(0.92);
+  }
+
+  .comic-burst {
+    left: calc(50% - 175px);
+  }
+
+  .comic-speech {
+    right: calc(50% - 170px);
+  }
+}

@@ -1,0 +1,79 @@
+[
+  {
+    "slug": "diamond-comics",
+    "name": "ডায়মন্ড কমিক্স",
+    "english": "Diamond Comics",
+    "file": "daimondcomics.json",
+    "logo": "images/logo/Diamond Comics Bangla.jpg"
+  },
+  {
+    "slug": "indrajal-comics",
+    "name": "ইন্দ্রজাল কমিক্স",
+    "english": "Indrajal Comics",
+    "file": "indrajal-comics.json",
+    "logo": "images/logo/Indrajal Comics.jpg"
+  },
+  {
+    "slug": "bishwasahitya-chitrakatha",
+    "name": "বিশ্বসাহিত্য চিত্রকথা",
+    "english": "Bishwasahitya Chitrakatha",
+    "file": "bishwasahitya-chitrakatha.json",
+    "logo": "images/logo/bishwasahitya-chitrakatha.png"
+  },
+  {
+    "slug": "bishwasahitya-comics",
+    "name": "বিশ্বসাহিত্য কমিক্স",
+    "english": "Bishwasahitya Comics",
+    "file": "bishwasahitya-comics.json",
+    "logo": "images/logo/bishwasahitya-comics.png"
+  },
+  {
+    "slug": "abhik-chitrakatha",
+    "name": "অভীক চিত্রকথা",
+    "english": "Abhik Chitrakatha",
+    "file": "abhik-chitrakatha.json",
+    "logo": "images/logo/abhik-chitrakatha.png"
+  },
+  {
+    "slug": "chandmama-classic-comics",
+    "name": "চাঁদমামা ক্লাসিক কমিক্স",
+    "english": "Chandmama Classic Comics",
+    "file": "chandmama-classic-comics.json",
+    "logo": "images/logo/chandmama-classic-comics.png"
+  },
+  {
+    "slug": "deb-sahitya-kutir",
+    "name": "দেব সাহিত্য কুটির",
+    "english": "Deb Sahitya Kutir",
+    "file": "deb-sahitya-kutir.json",
+    "logo": "images/logo/dev.png"
+  },
+  {
+    "slug": "golden-comics",
+    "name": "গোল্ডেন কমিক্স",
+    "english": "Golden Comics",
+    "file": "golden-comics.json",
+    "logo": "images/logo/golden-comics.png"
+  },
+  {
+    "slug": "kishore-bharati-patra-bharati",
+    "name": "কিশোর ভারতী / পত্রভারতী",
+    "english": "Kishore Bharati / Patra Bharati",
+    "file": "kishore-bharati-patra-bharati.json",
+    "logo": "images/logo/patro.jpg"
+  },
+  {
+    "slug": "new-bengal-press",
+    "name": "নিউ বেঙ্গল প্রেস",
+    "english": "New Bengal Press",
+    "file": "new-bengal-press.json",
+    "logo": "images/logo/newbengal.png"
+  },
+  {
+    "slug": "ranjans-classic-comics",
+    "name": "রঞ্জনস ক্লাসিক কমিক্স",
+    "english": "Ranjan's Classic Comics",
+    "file": "ranjans-classic-comics.json",
+    "logo": "images/logo/ranjans-classic-comics.png"
+  }
+]

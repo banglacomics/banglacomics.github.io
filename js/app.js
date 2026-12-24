@@ -1,238 +1,135 @@
-let allComics = [];
-let filteredComics = [];
-let activeFilter = null;
-let currentPage = 1;
-const itemsPerPage = 30;
-const lockedPublisher = document.body.dataset.publisher || null;
-const searchInput = document.getElementById('searchInput');
-if (searchInput) searchInput.setAttribute('aria-label', 'কমিক্স খুঁজুন');
-const publisherPaths = {
-    "ডায়মন্ড কমিক্স": '../data/ccdata',
-    "বিশ্বসাহিত্য চিত্রকথা": '../data/bisdata'
-};
+const PAGE_SIZE = 20;
+let allBooks = [], filteredBooks = [], visibleCount = 0;
+let activePublisher = null;
+const $ = id => document.getElementById(id);
+const grid = $("book-grid"), searchInput = $("search-input"), typeFilter = $("type-filter"),
+  sortFilter = $("sort-filter"), resultsLabel = $("results-label"), totalCount = $("total-count"),
+  emptyState = $("empty-state"), bookEnd = $("book-end"), dialog = $("book-dialog"),
+  dialogContent = $("dialog-content");
 
-function decodeMojibake(value) {
-   /* if (typeof value !== 'string') return value;
-    try {
-        return decodeURIComponent(escape(value));
-    } catch {
-        return value;
-    }*/
-	return value;
+function clean(v) { return String(v ?? "").trim(); }
+function splitTypes(v) { return clean(v).split(",").map(x => x.trim()).filter(Boolean); }
+function escapeHTML(v) { return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function numberFromInfo(v) { const m = clean(v).match(/(\d+)/); return m ? Number(m[1]) : Number.MAX_SAFE_INTEGER; }
+
+function coverMarkup(book) {
+  const original = clean(book.src);
+  const title = escapeHTML(book.title || "কমিক্স");
+  const info = escapeHTML(book.info || "বাংলা কমিক্স");
+  const fallback = `<div class="cover-placeholder"><span class="placeholder-icon">▤</span><strong>${title}</strong><small>${info}</small></div>`;
+  if (!original) return fallback;
+  const src = original.replace(/^\.\.\/images\//, "images/");
+  return `<img src="${escapeHTML(src)}" alt="${title}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">${fallback.replace('class="cover-placeholder"', 'class="cover-placeholder" style="display:none"')}`;
+}
+function renderCard(book) {
+  const label = splitTypes(book.type)[0] || "অন্যান্য";
+  return `<article class="book-card" tabindex="0" role="button" aria-label="${escapeHTML(book.title)} বিস্তারিত দেখুন" data-index="${allBooks.indexOf(book)}">
+    <div class="cover-wrap">${coverMarkup(book)}${clean(book.info) ? `<span class="book-number">${escapeHTML(book.info)}</span>` : ""}</div>
+    <div class="book-info"><h3 class="book-title">${escapeHTML(book.title)}</h3><div class="book-meta"><span class="series-tag">${escapeHTML(label)}</span><span>${escapeHTML(book.info || "—")}</span></div></div></article>`;
+}
+function update() {
+  const term = clean(searchInput.value).toLocaleLowerCase(), selected = typeFilter.value;
+  filteredBooks = allBooks.filter(book => {
+    const text = [book.title, book.info, book.type, book.story].map(clean).join(" ").toLocaleLowerCase();
+    return (!term || text.includes(term)) && (!selected || splitTypes(book.type).includes(selected));
+  });
+  if (sortFilter.value === "title") filteredBooks.sort((a,b) => clean(a.title).localeCompare(clean(b.title), "bn"));
+  if (sortFilter.value === "number") filteredBooks.sort((a,b) => numberFromInfo(a.info) - numberFromInfo(b.info));
+  visibleCount = 0;
+  grid.replaceChildren();
+  resultsLabel.textContent = `${filteredBooks.length.toLocaleString("bn-BD")}টি বই পাওয়া গেছে`;
+  totalCount.textContent = allBooks.length.toLocaleString("bn-BD");
+  emptyState.hidden = filteredBooks.length > 0;
+  appendBooks();
 }
 
-function normalizeComic(comic) {
-    return {
-        ...comic,
-        publisher: decodeMojibake(comic.publisher || ''),
-        type: decodeMojibake(comic.type || ''),
-        title: decodeMojibake(comic.title || ''),
-        isbn: decodeMojibake(comic.isbn || ''),
-        stories: decodeMojibake(comic.stories || ''),
-        characters: Array.isArray(comic.characters) ? comic.characters.map(decodeMojibake) : []
-    };
-}
-
-async function loadData() {
-    try {
-		const url = publisherPaths[lockedPublisher] || '../data/daimond-comics.json';
-        const response = await fetch(url);
-        const rawData_encode = await response.text();
-        const decodedData = decodeURIComponent(escape(window.atob(rawData_encode)));
-        const rawData = JSON.parse(decodedData)
-        allComics = rawData.map(normalizeComic);
-        updateCurrentPublisherLabel(lockedPublisher);
-        updatePageBrand(lockedPublisher);
-        renderCategories();
-        applyFilters();
-    } catch (e) {
-        console.error('JSON লোড করতে সমস্যা হয়েছে।');
+let pendingCheck = false;
+function checkBookEnd() {
+  if (pendingCheck || visibleCount >= filteredBooks.length) return;
+  pendingCheck = true;
+  requestAnimationFrame(() => {
+    pendingCheck = false;
+    if (visibleCount < filteredBooks.length && bookEnd.getBoundingClientRect().top <= window.innerHeight + 160) {
+      appendBooks();
     }
+  });
 }
 
-function updateCurrentPublisherLabel(publisher) {
-    const label = document.getElementById('currentPublisherLabel');
-    if (!label) return;
-    label.textContent = ''/* ? ` প্রকাশক: ${publisher}` : '';*/
+function appendBooks() {
+  const next = Math.min(visibleCount + PAGE_SIZE, filteredBooks.length);
+  if (next > visibleCount) {
+    grid.insertAdjacentHTML("beforeend", filteredBooks.slice(visibleCount, next).map(renderCard).join(""));
+    visibleCount = next;
+  }
+  bookEnd.hidden = visibleCount >= filteredBooks.length;
+  checkBookEnd();
 }
 
-function updatePageBrand(publisher) {
-    const title = document.getElementById('pageBrandTitle');
-    if (!title || !publisher) return;
-    title.textContent = publisher;
+window.addEventListener("scroll", checkBookEnd, { passive: true });
+window.addEventListener("resize", checkBookEnd);
+function openBook(index) {
+  const book = allBooks[index]; if (!book) return;
+  const stories = clean(book.story).split(",").map(x => x.trim()).filter(Boolean);
+  dialogContent.innerHTML = `<div class="dialog-layout"><div class="dialog-cover">${coverMarkup(book)}</div><div class="dialog-details">
+    <div class="dialog-kicker">বাংলা কমিক্স সংগ্রহ</div><h2>${escapeHTML(book.title)}</h2><div class="detail-number">${escapeHTML(book.info || "সংখ্যা উল্লেখ নেই")}</div>
+    <div class="detail-label">সিরিজ / চরিত্র</div><div class="dialog-type">${escapeHTML(splitTypes(book.type).join(" · ") || "উল্লেখ নেই")}</div>
+    <div class="detail-label">এই বইয়ের গল্প</div>${stories.length ? `<div class="story-list">${stories.map(s => `<span class="story-chip">${escapeHTML(s)}</span>`).join("")}</div>` : `<p class="no-story">এই বইয়ের গল্পের তালিকা এখনও যোগ করা হয়নি।</p>`}
+    </div></div>`;
+  dialog.showModal();
 }
+grid.addEventListener("click", e => { const card = e.target.closest(".book-card"); if (card) openBook(Number(card.dataset.index)); });
+grid.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { const card=e.target.closest(".book-card"); if(card){e.preventDefault();openBook(Number(card.dataset.index));}}});
+$("dialog-close").addEventListener("click", () => dialog.close());
+dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+searchInput.addEventListener("input", update); typeFilter.addEventListener("change", update); sortFilter.addEventListener("change", update);
+$("clear-filters").addEventListener("click", () => { searchInput.value="";typeFilter.value="";sortFilter.value="original";update(); });
 
-function renderCategories() {
-    const container = document.getElementById('categoryContainer');
-    container.innerHTML = '';
 
-    const items = [...new Set(
-        allComics
-            .filter(c => !lockedPublisher || c.publisher === lockedPublisher)
-            .flatMap(c => c.characters)
-    )];
-
-    items.sort().forEach(item => {
-        if (!item) return;
-        const btn = document.createElement('button');
-        btn.className = `category-pill px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider ${activeFilter === item ? 'active' : ''}`;
-        btn.innerText = item;
-        btn.onclick = () => {
-            activeFilter = activeFilter === item ? null : item;
-            currentPage = 1;
-            renderCategories();
-            applyFilters();
-        };
-        container.appendChild(btn);
-    });
-}
-
-function setCollectionSummary(message, showClear = false) {
-    let summary = document.getElementById('collectionSummary');
-    const grid = document.getElementById('comicsGrid');
-    if (!summary && grid) {
-        summary = document.createElement('div');
-        summary.id = 'collectionSummary';
-        summary.className = 'collection-summary';
-        grid.before(summary);
+async function init() {
+  try {
+    const slug = new URLSearchParams(location.search).get("publisher") || "diamond-comics";
+    const publishers = await readCatalogue("publishers.json");
+    activePublisher = publishers.find(p => p.slug === slug);
+    if (!activePublisher) throw new Error("এই প্রকাশক তালিকায় পাওয়া যায়নি।");
+    document.title = `${activePublisher.name} | বাংলা কমিক্স লাইব্রেরি`;
+    $("publisher-title").textContent = activePublisher.name;
+    $("publisher-subtitle").textContent = `${activePublisher.english} — এই প্রকাশকের কমিক্স সংগ্রহ`;
+    const publisherLogo = $("publisher-logo");
+    const bannerMark = $("publisher-banner-mark");
+    if (activePublisher.logo) {
+      publisherLogo.src = activePublisher.logo;
+      publisherLogo.alt = `${activePublisher.name} logo`;
+      publisherLogo.hidden = false;
+      publisherLogo.onerror = () => {
+        // Missing logo assets should never leave an empty coloured tile.
+        bannerMark.textContent = "▤";
+        bannerMark.setAttribute("aria-label", `${activePublisher.name} logo unavailable`);
+      };
+    } else {
+      bannerMark.textContent = "▤";
+      bannerMark.setAttribute("aria-label", `${activePublisher.name} logo unavailable`);
     }
-    if (!summary) return;
-    summary.innerHTML = `<span>${message}</span>${showClear ? '<button class="clear-filter" type="button">সব ফিল্টার মুছুন</button>' : ''}`;
-    const clear = summary.querySelector('.clear-filter');
-    if (clear) clear.onclick = clearFilters;
-}
-
-function clearFilters() {
-    activeFilter = null;
-    currentPage = 1;
-    document.getElementById('searchInput').value = '';
-    renderCategories();
-    applyFilters();
-}
-
-function applyFilters() {
-    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
-
-    filteredComics = allComics.filter(c => {
-        const searchText = (c.title + c.stories + c.characters.join(' ') + c.isbn).toLowerCase();
-        const matchesSearch = searchText.includes(searchTerm);
-        const matchesPublisher = !lockedPublisher || c.publisher === lockedPublisher;
-        const matchesCharacter = !activeFilter || c.characters.includes(activeFilter);
-        return matchesSearch && matchesPublisher && matchesCharacter;
-    });
-
-    renderGrid();
-}
-
-function renderGrid() {
-    const grid = document.getElementById('comicsGrid');
-    grid.innerHTML = '';
-    const start = (currentPage - 1) * itemsPerPage;
-    const paginated = filteredComics.slice(start, start + itemsPerPage);
-
-    if (!paginated.length) {
-        grid.innerHTML = '<div class="empty-state"><strong>কোনো কমিক্স পাওয়া যায়নি</strong><span>অন্য কোনো নাম, চরিত্র বা ফিল্টার দিয়ে চেষ্টা করুন।</span></div>';
+    const data = await readCatalogue(activePublisher.file);
+    if (!Array.isArray(data)) throw new Error("JSON ফাইলের মূল কাঠামো একটি array হতে হবে।");
+    allBooks = data;
+    const types = [...new Set(data.flatMap(b => splitTypes(b.type)))].sort((a,b) => a.localeCompare(b, "bn"));
+    types.forEach(type => { const option=document.createElement("option");option.value=type;option.textContent=type;typeFilter.appendChild(option); });
+    if (!allBooks.length) {
+      resultsLabel.textContent = "এই প্রকাশকের জন্য এখনও কোনও বই যোগ করা হয়নি";
+      emptyState.hidden = false;
+      emptyState.querySelector("h3").textContent = "সংগ্রহ শীঘ্রই আসছে";
+      emptyState.querySelector("p").textContent = ``;
+      totalCount.textContent = "০";
+      bookEnd.hidden = true;
+      return;
     }
-
-    paginated.forEach(comic => {
-        grid.innerHTML += `
-            <div class="comic-card rounded-2xl overflow-hidden cursor-pointer" onclick="showDetails(${comic.id})">
-                <div class="aspect-[3/4] overflow-hidden bg-slate-800">
-                    <img src="${comic.coverThumb}" class="w-full h-full object-cover" alt="${comic.title}" onerror="this.src='https://via.placeholder.com/300x450?text=No+Image'">
-                </div>
-                <div class="p-4">
-                    <h3 class="font-bold text-sm leading-tight mb-1 line-clamp-2">${comic.title}</h3>
-                    ${comic.isbn?.trim() ? `<p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">${comic.isbn}</p>` : ''}
-                </div>
-            </div>
-        `;
-    });
-
-    const totalPages = Math.max(1, Math.ceil(filteredComics.length / itemsPerPage));
-    const hasFilters = activeFilter || document.getElementById('searchInput').value.trim();
-    setCollectionSummary(`${filteredComics.length}টি কমিক্স ${activeFilter ? ` · ${activeFilter}` : ''}`, Boolean(hasFilters));
-    document.getElementById('pageInfo').innerText = `পৃষ্ঠা ${currentPage} / ${totalPages}`;
-    document.getElementById('prevPage').disabled = currentPage === 1;
-    document.getElementById('nextPage').disabled = start + itemsPerPage >= filteredComics.length;
+    update();
+  } catch (error) {
+    $("load-error").hidden = false;
+    $("load-error").textContent = error.message;
+    resultsLabel.textContent = "ডেটা লোডে সমস্যা";
+    emptyState.hidden = true;
+    bookEnd.hidden = true;
+  }
 }
-
-function showDetails(id) {
-    const comic = allComics.find(c => c.id === id);
-    const content = document.getElementById('modalContent');
-    const characters = comic.characters?.length ? comic.characters.join(', ') : 'তথ্য পাওয়া যায়নি';
-    const isbnLabel = comic.isbn?.trim();
-
-    const storyItems = comic.stories.trim()
-        ? comic.stories.split(',').map(s => `<li class="story-item">${s.trim()}</li>`).join('')
-        : `<li class="story-item story-empty">কোনো গল্পের তালিকা পাওয়া যায়নি</li>`;
-
-    content.innerHTML = `
-        <div class="modal-cover-panel w-full md:w-[31%]">
-            <div class="modal-cover-frame">
-                <img src="${comic.coverLarge}" class="w-full" onerror="this.src='https://via.placeholder.com/600x900?text=No+Large+Image'">
-            </div>
-        </div>
-        <div class="modal-info-panel w-full md:w-[69%]">
-            <div class="modal-head">
-                <div class="modal-head-copy">
-                    <p class="modal-publisher">${comic.publisher}</p>
-                    <h2 class="modal-title">${comic.title}</h2>
-                </div>
-                ${isbnLabel ? `<span class="modal-isbn">${isbnLabel}</span>` : ''}
-            </div>
-            <div class="modal-meta-card">
-                <p class="modal-label">প্রধান চরিত্র</p>
-                <p class="modal-meta-value">${characters}</p>
-            </div>
-            <div class="modal-stories">
-                <h4 class="modal-stories-title">
-                    <span>বইয়ের ভেতরে থাকা গল্পসমূহ</span>
-                </h4>
-                <ul class="modal-story-list custom-scrollbar">
-                    ${storyItems}
-                </ul>
-            </div>
-        </div>
-    `;
-
-    document.getElementById('modal').classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
-}
-
-function closeModal() {
-    document.getElementById('modal').classList.add('hidden');
-    document.body.style.overflow = 'auto';
-}
-
-document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !document.getElementById('modal').classList.contains('hidden')) {
-        closeModal();
-    }
-});
-
-document.getElementById('searchInput').oninput = () => {
-    currentPage = 1;
-    applyFilters();
-};
-
-document.getElementById('prevPage').onclick = () => {
-    if (currentPage > 1) {
-        currentPage--;
-        renderGrid();
-        window.scrollTo(0, 0);
-    }
-};
-
-document.getElementById('nextPage').onclick = () => {
-    if ((currentPage * itemsPerPage) < filteredComics.length) {
-        currentPage++;
-        renderGrid();
-        window.scrollTo(0, 0);
-    }
-};
-
-document.getElementById('modal').onclick = (e) => {
-    if (e.target.id === 'modal') closeModal();
-};
-
-loadData();
+init();

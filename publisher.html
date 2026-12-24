@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172554">
+  <title>কমিক্স ক্যাটালগ | বাংলা কমিক্স ডেটাবেস</title>
+  <link rel="stylesheet" href="css/style.css?v=3">
+</head>
+<body>
+<header class="site-header"><div class="header-inner">
+  <a class="brand" href="index.html"><img class="brand-logo" src="images/logo/comics-library-logo.png" alt="কমিক্স লাইব্রেরি লোগো"><span><strong>বাংলা কমিক্স - ডেটাবেস</strong><small></small></span></a>
+  <a class="header-link" href="index.html"><h1>🏠︎</h1></a>
+</div></header>
+<main>
+  <section class="publisher-banner"><div><!--<p class="eyebrow">প্রকাশক সংগ্রহ</p>--><h1 id="publisher-title">কমিক্স ডেটাবেস</h1><p id="publisher-subtitle">বই খুঁজুন এবং গল্পের তালিকা দেখুন।</p><a class="back-link" href="index.html">← প্রকাশক তালিকায় ফিরুন</a></div><div class="publisher-banner-mark" id="publisher-banner-mark"><img id="publisher-logo" src="" alt=""></div></section>
+  
+  <section class="catalogue-section" id="catalogue">
+    <div class="section-heading"><div><p class="eyebrow"></p><h2>বইয়ের তালিকা</h2></div><div class="total-count"><strong id="total-count">—</strong><span>টি বই</span></div></div>
+    <div class="search-panel">
+      <label class="search-box"><span class="search-icon">⌕</span><input id="search-input" type="search" placeholder="বইয়ের নাম, সিরিজ, নম্বর বা গল্প দিয়ে খুঁজুন..." autocomplete="off"><kbd>SEARCH</kbd></label>
+      <div class="filter-row">
+        <label class="filter-control"><span>সিরিজ / চরিত্র</span><select id="type-filter"><option value="">সব সিরিজ</option></select></label>
+        <label class="filter-control"><span>সাজান</span><select id="sort-filter"><option value="original">ডিফল্ট ক্রম</option><option value="title">নাম অনুযায়ী</option><option value="number">নম্বর অনুযায়ী</option></select></label>
+        <button id="clear-filters" class="clear-button" type="button">ফিল্টার মুছুন ↺</button>
+      </div>
+    </div>
+    <div class="results-line"><p id="results-label">বই লোড হচ্ছে...</p><div class="view-note"><span class="live-dot"></span> সংগ্রহ ব্রাউজ করুন</div></div>
+    <div id="book-grid" class="book-grid" aria-live="polite"></div>
+    <div id="empty-state" class="empty-state" hidden><span>⌕</span><h3>কোনও বই পাওয়া যায়নি</h3><p>অন্য কোনও নাম বা সার্চ শব্দ দিয়ে চেষ্টা করুন।</p></div>
+    <div id="load-error" class="error-message" hidden></div>
+    <div id="book-end" aria-hidden="true" hidden></div>
+  </section>
+</main>
+<footer class="site-footer"><div class="footer-inner"><span class="footer-brand">কমিক্স ডেটাবেস</span><span>একটি বাংলা কমিক্স ক্যাটালগ</span><a href="index.html">প্রকাশক তালিকা ↑</a></div></footer>
+<dialog id="book-dialog" class="book-dialog"><button class="dialog-close" id="dialog-close" aria-label="বন্ধ করুন">×</button><div id="dialog-content"></div></dialog>
+<script src="js/catalogue-data.js"></script>
+<script src="js/app.js?v=4"></script>
+</body></html>
