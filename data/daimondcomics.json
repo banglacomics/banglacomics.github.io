@@ -1414,6 +1414,13 @@
     "story": ""
   },
   {
+    "title": " ছোটু লম্বু আর সুপার রোবট",
+    "src": "../images/daimondcomics/317.jpg",
+    "info": "DB-317",
+    "type": "ছোটু লম্বু ",
+    "story": ""
+  },
+  {
     "title": " ছোটু লম্বু আর দানব মানব",
     "src": "../images/daimondcomics/343.jpg",
     "info": "DB-343",
@@ -1440,7 +1447,7 @@
     "info": "DB-398",
     "type": "ছোটু লম্বু ",
     "story": ""
-  },
+  },  
   {
     "title": "ডায়নামাইট",
     "src": "../images/daimondcomics/156.jpg",
@@ -4578,7 +4585,7 @@
     "story": ""
   },
   {
-    "title": "অগ্নিপুত্র অভয় আর টম্যাঙ্গ",
+    "title": "অগ্নিপুত্র অভয় আর টম্যাঙ্গো",
     "src": "../images/daimondcomics/222.jpg",
     "info": "DB-222",
     "type": "অগ্নিপুত্র অভয়",
